@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account | Prime Plate</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="Prime Plate home">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="#8C7BFF" stroke-width="2.5"/><circle cx="16" cy="16" r="6" fill="#3DD6F5"/></svg>
+        Prime Plate
+      </a>
+      <nav class="nav" id="nav"><a href="/login">Log in</a><a class="btn" href="/signup">Sign up</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="auth">
+      <div class="wrap">
+        <div class="auth-card" id="account-panel" hidden>
+          <h1>Your account</h1>
+          <p class="auth-sub">Signed in as <strong id="account-email"></strong></p>
+          <p>Your meal discovery tools will appear here.</p>
+          <button class="btn btn-ghost btn-block" id="logout" type="button">Log out</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap"><span>&copy; 2026 Evan Yeung</span><span>Prime Plate</span></div>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
