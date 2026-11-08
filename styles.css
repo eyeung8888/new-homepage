@@ -95,7 +95,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
 }
 
 /* Header nav and buttons */
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .nav { display: flex; align-items: center; gap: 1.25rem; font-family: var(--display); font-size: 0.9375rem; }
 .nav a { color: var(--muted); text-decoration: none; }
 .nav a:hover { color: var(--ink); }
