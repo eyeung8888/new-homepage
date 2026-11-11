@@ -175,6 +175,15 @@ function initDiscover() {
   ['protein', 'carbs', 'fat'].forEach((name) => form[name].addEventListener('input', updateKcal));
   updateKcal();
 
+  const countEl = document.getElementById('ing-count');
+  const updateCount = () => {
+    const seen = new Set(form.ingredients.value.split(/[\n,;]+/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2));
+    countEl.textContent = `${seen.size} ingredient${seen.size === 1 ? '' : 's'} (up to 80)`;
+    countEl.style.color = seen.size > 80 ? '#FF8FA3' : '';
+  };
+  form.ingredients.addEventListener('input', updateCount);
+  updateCount();
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = document.getElementById('discover-btn');

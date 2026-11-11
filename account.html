@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Discover meals | Prime Plate</title>
+<title>Discover meals | MacroMix</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,9 +13,9 @@
 <body>
   <header>
     <div class="wrap topbar">
-      <a class="brand" href="/" aria-label="Prime Plate home">
+      <a class="brand" href="/" aria-label="MacroMix home">
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="#8C7BFF" stroke-width="2.5"/><circle cx="16" cy="16" r="6" fill="#3DD6F5"/></svg>
-        Prime Plate
+        <span>Macro<span class="mix">Mix</span></span>
       </a>
       <nav class="nav" id="nav"><a href="/login">Log in</a><a class="btn" href="/signup">Sign up</a></nav>
     </div>
@@ -59,7 +59,8 @@
             </div>
 
             <label for="ingredients">What you have on hand</label>
-            <textarea id="ingredients" name="ingredients" rows="5" maxlength="1500" placeholder="chicken thighs, jasmine rice, spinach, black beans, Greek yogurt" required></textarea>
+            <textarea id="ingredients" name="ingredients" rows="5" maxlength="4000" placeholder="chicken thighs, jasmine rice, spinach, black beans, Greek yogurt" required></textarea>
+            <p class="hint" id="ing-count">0 ingredients (up to 80)</p>
             <label class="check check-inline"><input type="checkbox" id="staples" name="staples" checked> I have basic staples (oil, salt, pepper, spices)</label>
 
             <fieldset>
@@ -95,17 +96,17 @@
             <div id="results" aria-live="polite">
               <div class="empty">
                 <h2>Your meals will appear here</h2>
-                <p>Set your macro target, list what you have, and Prime Plate will suggest different meals that fit.</p>
+                <p>Set your macro target, list what you have, and MacroMix will suggest different meals that fit.</p>
               </div>
             </div>
-            <p class="fine disclaimer">Macros are AI estimates, not lab values. Always check ingredient labels, especially if you have allergies, since suggestions can be wrong. Prime Plate is not medical or dietary advice.</p>
+            <p class="fine disclaimer">Macros are AI estimates, not lab values. Always check ingredient labels, especially if you have allergies, since suggestions can be wrong. MacroMix is not medical or dietary advice.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
   <footer>
-    <div class="wrap"><span>&copy; 2026 Evan Yeung</span><span>Prime Plate</span></div>
+    <div class="wrap"><span>&copy; 2026 Evan Yeung</span><span>MacroMix</span></div>
   </footer>
   <script src="/app.js"></script>
 </body>
