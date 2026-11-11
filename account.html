@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Account | Prime Plate</title>
+<title>Discover meals | Prime Plate</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,13 +21,85 @@
     </div>
   </header>
   <main>
-    <section class="auth">
+    <section class="app" id="account-panel" hidden>
       <div class="wrap">
-        <div class="auth-card" id="account-panel" hidden>
-          <h1>Your account</h1>
-          <p class="auth-sub">Signed in as <strong id="account-email"></strong></p>
-          <p>Your meal discovery tools will appear here.</p>
-          <button class="btn btn-ghost btn-block" id="logout" type="button">Log out</button>
+        <div class="app-head">
+          <div>
+            <h1>Discover meals</h1>
+            <p class="auth-sub">Signed in as <strong id="account-email"></strong></p>
+          </div>
+          <button class="btn btn-ghost" id="logout" type="button">Log out</button>
+        </div>
+
+        <div class="app-grid">
+          <form class="panel" id="discover-form" novalidate>
+            <h2>Your target per meal</h2>
+            <div class="macro-inputs">
+              <div><label for="protein">Protein (g)</label><input id="protein" name="protein" type="number" inputmode="numeric" min="0" max="250" value="40" required></div>
+              <div><label for="carbs">Carbs (g)</label><input id="carbs" name="carbs" type="number" inputmode="numeric" min="0" max="500" value="60" required></div>
+              <div><label for="fat">Fat (g)</label><input id="fat" name="fat" type="number" inputmode="numeric" min="0" max="200" value="17" required></div>
+            </div>
+            <p class="hint">About <output id="kcal">553</output> calories per meal.</p>
+
+            <div class="row-2">
+              <div>
+                <label for="meals">Meals</label>
+                <select id="meals" name="meals"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+              </div>
+              <div>
+                <label for="goal">Goal</label>
+                <select id="goal" name="goal">
+                  <option value="general">General fitness</option>
+                  <option value="build_muscle">Build muscle</option>
+                  <option value="cut_weight">Cut weight</option>
+                  <option value="endurance">Endurance training</option>
+                  <option value="maintain">Maintain weight</option>
+                </select>
+              </div>
+            </div>
+
+            <label for="ingredients">What you have on hand</label>
+            <textarea id="ingredients" name="ingredients" rows="5" maxlength="1500" placeholder="chicken thighs, jasmine rice, spinach, black beans, Greek yogurt" required></textarea>
+            <label class="check check-inline"><input type="checkbox" id="staples" name="staples" checked> I have basic staples (oil, salt, pepper, spices)</label>
+
+            <fieldset>
+              <legend>Dietary needs</legend>
+              <div class="checks">
+              <label class="check"><input type="checkbox" name="restriction" value="vegetarian"> Vegetarian</label>
+              <label class="check"><input type="checkbox" name="restriction" value="vegan"> Vegan</label>
+              <label class="check"><input type="checkbox" name="restriction" value="pescatarian"> Pescatarian</label>
+              <label class="check"><input type="checkbox" name="restriction" value="halal"> Halal</label>
+              <label class="check"><input type="checkbox" name="restriction" value="kosher"> Kosher</label>
+              <label class="check"><input type="checkbox" name="restriction" value="gluten_free"> Gluten-free</label>
+              <label class="check"><input type="checkbox" name="restriction" value="dairy_free"> Dairy-free</label>
+              <label class="check"><input type="checkbox" name="restriction" value="nut_free"> Nut-free</label>
+              <label class="check"><input type="checkbox" name="restriction" value="peanut_free"> Peanut-free</label>
+              <label class="check"><input type="checkbox" name="restriction" value="shellfish_free"> Shellfish-free</label>
+              <label class="check"><input type="checkbox" name="restriction" value="fish_free"> Fish-free</label>
+              <label class="check"><input type="checkbox" name="restriction" value="egg_free"> Egg-free</label>
+              <label class="check"><input type="checkbox" name="restriction" value="soy_free"> Soy-free</label>
+              </div>
+            </fieldset>
+
+            <label for="avoid">Allergies or foods to avoid</label>
+            <input id="avoid" name="avoid" type="text" maxlength="200" placeholder="e.g. sesame, mushrooms">
+            <label for="dislikes">Foods you dislike</label>
+            <input id="dislikes" name="dislikes" type="text" maxlength="200" placeholder="e.g. cilantro, olives">
+
+            <p class="error" id="form-error" role="alert" hidden></p>
+            <button class="btn btn-block" id="discover-btn" type="submit">Discover meals</button>
+            <p class="hint" id="status" role="status"></p>
+          </form>
+
+          <div class="results-col">
+            <div id="results" aria-live="polite">
+              <div class="empty">
+                <h2>Your meals will appear here</h2>
+                <p>Set your macro target, list what you have, and Prime Plate will suggest different meals that fit.</p>
+              </div>
+            </div>
+            <p class="fine disclaimer">Macros are AI estimates, not lab values. Always check ingredient labels, especially if you have allergies, since suggestions can be wrong. Prime Plate is not medical or dietary advice.</p>
+          </div>
         </div>
       </div>
     </section>

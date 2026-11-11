@@ -124,3 +124,62 @@ footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wr
 .auth-card .btn-block { margin-top: 1.5rem; }
 .auth-alt { text-align: center; color: var(--muted); font-size: 0.9375rem; margin: 1.5rem 0 0; }
 .auth-alt a { color: var(--ink); }
+
+/* Meal discovery app */
+.app { padding: 3rem 0 5rem; }
+.app-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+.app-head h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 0 0 0.25rem; letter-spacing: -0.02em; }
+.app-head .auth-sub { margin: 0; }
+.app-grid { display: grid; grid-template-columns: 24rem 1fr; gap: 2rem; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; box-shadow: 0 24px 70px rgba(5,6,20,0.6); }
+.panel h2 { font-family: var(--display); font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.75rem; }
+.panel label { display: block; font-family: var(--display); font-size: 0.875rem; margin: 1rem 0 0.35rem; }
+.panel input[type="text"], .panel input[type="number"], .panel textarea, .panel select {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 10px; padding: 0.65rem 0.8rem;
+}
+.panel textarea { resize: vertical; line-height: 1.5; }
+.panel input:focus, .panel textarea:focus, .panel select:focus { border-color: var(--accent); outline: 2px solid var(--protein); outline-offset: 1px; }
+.macro-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.macro-inputs label { margin-top: 0; }
+.row-2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.75rem; }
+.panel fieldset { border: 0; padding: 0; margin: 1.25rem 0 0; }
+.panel legend { font-family: var(--display); font-size: 0.875rem; padding: 0; margin-bottom: 0.5rem; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.75rem; }
+.panel .check { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.9375rem; cursor: pointer; }
+.panel .check-inline { margin-top: 0.75rem; }
+.check input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.panel .btn-block { margin-top: 1.5rem; }
+.panel .error { margin-top: 1rem; }
+
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 16px; padding: 2.5rem 1.5rem; text-align: center; }
+.empty h2 { font-family: var(--display); font-size: 1.25rem; margin: 0 0 0.5rem; }
+.empty p { color: var(--muted); margin: 0 auto; max-width: 28rem; }
+.notice { font-family: var(--display); font-size: 0.875rem; color: var(--carbs); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem 1rem; margin: 0 0 1rem; }
+.meal-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.meal-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.meal-top h3 { font-family: var(--display); font-size: 1.25rem; margin: 0; letter-spacing: -0.01em; }
+.meal-summary { color: var(--muted); margin: 0.35rem 0 0; font-size: 1rem; }
+.stats { display: flex; gap: 1.75rem; margin: 1rem 0 0.75rem; font-family: var(--display); }
+.stat b { display: block; font-size: 1.25rem; line-height: 1.2; }
+.stat span { font-size: 0.8125rem; color: var(--muted); }
+.stat .p { color: var(--protein); } .stat .c { color: var(--carbs); } .stat .f { color: var(--fat); }
+.badge { display: inline-block; font-family: var(--display); font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.6rem; margin: 0.75rem 0 0; }
+.badge.ok { color: var(--protein); border-color: var(--protein); }
+.ingredients { list-style: none; padding: 0; margin: 1rem 0 0; font-size: 1rem; line-height: 1.5; }
+.ingredients li { padding: 0.25rem 0; border-top: 1px solid var(--line); }
+.ingredients li:first-child { border-top: 0; }
+.tag { font-family: var(--display); font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fat); border: 1px solid var(--fat); border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.5rem; white-space: nowrap; }
+.steps { margin-top: 0.75rem; }
+.steps summary { font-family: var(--display); font-size: 0.9375rem; color: var(--accent); cursor: pointer; }
+.steps ol { margin: 0.5rem 0 0; padding-left: 1.25rem; color: var(--muted); font-size: 1rem; }
+.disclaimer { margin-top: 1.5rem; }
+@media (max-width: 860px) {
+  .app { padding-top: 2rem; }
+  .app-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .macro-inputs { gap: 0.5rem; }
+  .row-2 { grid-template-columns: 1fr; }
+  .stats { gap: 1rem; }
+}
