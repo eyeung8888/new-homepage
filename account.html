@@ -35,7 +35,7 @@
         <p class="error" id="billing-error" role="alert" hidden></p>
 
         <div class="app-grid">
-          <form class="panel" id="discover-form" novalidate>
+          <form class="panel" id="discover-form" novalidate autocomplete="off">
             <h2>Your target per meal</h2>
             <div class="macro-inputs">
               <div><label for="protein">Protein (g)</label><input id="protein" name="protein" type="number" inputmode="numeric" min="0" max="250" value="40" required></div>
@@ -62,7 +62,7 @@
             </div>
 
             <label for="ingredients">What you have on hand</label>
-            <textarea id="ingredients" name="ingredients" rows="5" maxlength="4000" placeholder="chicken thighs, jasmine rice, spinach, black beans, Greek yogurt" required></textarea>
+            <textarea id="ingredients" name="ingredients" rows="5" maxlength="4000" autocomplete="off" placeholder="chicken thighs, jasmine rice, spinach, black beans, Greek yogurt" required></textarea>
             <p class="hint" id="ing-count">0 ingredients (up to 80)</p>
             <label class="check check-inline"><input type="checkbox" id="staples" name="staples" checked> I have basic staples (oil, salt, pepper, spices)</label>
 
@@ -86,9 +86,9 @@
             </fieldset>
 
             <label for="avoid">Allergies or foods to avoid</label>
-            <input id="avoid" name="avoid" type="text" maxlength="200" placeholder="e.g. sesame, mushrooms">
+            <textarea id="avoid" name="avoid" rows="3" maxlength="300" autocomplete="off" placeholder="e.g. sesame, shellfish, mushrooms"></textarea>
             <label for="dislikes">Foods you dislike</label>
-            <input id="dislikes" name="dislikes" type="text" maxlength="200" placeholder="e.g. cilantro, olives">
+            <textarea id="dislikes" name="dislikes" rows="3" maxlength="300" autocomplete="off" placeholder="e.g. cilantro, olives, blue cheese"></textarea>
 
             <p class="error" id="form-error" role="alert" hidden></p>
             <button class="btn btn-block" id="discover-btn" type="submit">Discover meals</button>

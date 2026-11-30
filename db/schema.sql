@@ -37,3 +37,10 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 );
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS free_uses integer NOT NULL DEFAULT 0;
+
+-- Added for per-account saved settings. Run once in the Neon SQL Editor.
+CREATE TABLE IF NOT EXISTS user_preferences (
+  user_id    uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  data       jsonb NOT NULL DEFAULT '{}'::jsonb,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);

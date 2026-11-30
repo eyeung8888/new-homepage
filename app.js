@@ -153,7 +153,6 @@ bindAuthForm('login-form', '/api/login');
 initAccountPage();
 
 // ---------- meal discovery (account page) ----------
-const PREFS_KEY = 'pp_prefs';
 
 function h(tag, className, text) {
   const node = document.createElement(tag);
@@ -162,26 +161,44 @@ function h(tag, className, text) {
   return node;
 }
 
-function loadPrefs(form) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
-    if (!saved) return;
-    form.goal.value = saved.goal || form.goal.value;
-    form.avoid.value = saved.avoid || '';
-    form.dislikes.value = saved.dislikes || '';
-    form.staples.checked = saved.staples !== false;
-    const set = new Set(saved.restrictions || []);
-    form.querySelectorAll('input[name="restriction"]').forEach((box) => { box.checked = set.has(box.value); });
-  } catch (e) { /* storage unavailable or corrupt: ignore */ }
+// Saved settings live in the database, per account. (Older versions kept them in the browser,
+// shared by every account on that browser, so that leftover copy is deleted.)
+function purgeLegacyPrefs() {
+  try { localStorage.removeItem('pp_prefs'); } catch (e) { /* storage unavailable */ }
 }
 
-function savePrefs(payload) {
+function formPrefs(form) {
+  return {
+    protein: form.protein.value, carbs: form.carbs.value, fat: form.fat.value,
+    meals: Number(form.meals.value), goal: form.goal.value, staples: form.staples.checked,
+    avoid: form.avoid.value, dislikes: form.dislikes.value,
+    restrictions: [...form.querySelectorAll('input[name="restriction"]:checked')].map((b) => b.value),
+  };
+}
+
+function applyPrefs(form, p) {
+  for (const key of ['protein', 'carbs', 'fat']) if (p[key] !== undefined) form[key].value = p[key];
+  if (p.meals !== undefined) form.meals.value = String(p.meals);
+  if (p.goal) form.goal.value = p.goal;
+  if (typeof p.staples === 'boolean') form.staples.checked = p.staples;
+  if (typeof p.avoid === 'string') form.avoid.value = p.avoid;
+  if (typeof p.dislikes === 'string') form.dislikes.value = p.dislikes;
+  if (Array.isArray(p.restrictions)) {
+    const set = new Set(p.restrictions);
+    form.querySelectorAll('input[name="restriction"]').forEach((box) => { box.checked = set.has(box.value); });
+  }
+}
+
+async function loadPrefs(form, isTouched) {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({
-      goal: payload.goal, avoid: payload.avoid, dislikes: payload.dislikes,
-      staples: payload.staples, restrictions: payload.restrictions,
-    }));
-  } catch (e) { /* ignore */ }
+    const { ok, data } = await api('/api/preferences');
+    // If the person already started typing, don't overwrite what they entered.
+    if (ok && data && data.preferences && !isTouched()) applyPrefs(form, data.preferences);
+  } catch (e) { /* settings just start blank */ }
+}
+
+async function savePrefs(form) {
+  try { await api('/api/preferences', { method: 'POST', body: formPrefs(form) }); } catch (e) { /* not critical */ }
 }
 
 function macroStat(label, value, cls) {
@@ -249,7 +266,7 @@ function renderResults(data) {
 function initDiscover() {
   const form = document.getElementById('discover-form');
   if (!form) return;
-  loadPrefs(form);
+  purgeLegacyPrefs();
 
   const kcal = document.getElementById('kcal');
   const updateKcal = () => {
@@ -268,6 +285,19 @@ function initDiscover() {
   form.ingredients.addEventListener('input', updateCount);
   updateCount();
 
+  // Load this account's saved settings, then keep them saved as they change.
+  let touched = false;
+  let saveTimer = null;
+  const onEdit = (event) => {
+    if (event.target && event.target.name === 'ingredients') return; // ingredients are not saved
+    touched = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => savePrefs(form), 800);
+  };
+  form.addEventListener('input', onEdit);
+  form.addEventListener('change', onEdit);
+  loadPrefs(form, () => touched).then(updateKcal);
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = document.getElementById('discover-btn');
@@ -282,7 +312,8 @@ function initDiscover() {
       avoid: form.avoid.value, dislikes: form.dislikes.value,
       restrictions: [...form.querySelectorAll('input[name="restriction"]:checked')].map((b) => b.value),
     };
-    savePrefs(payload);
+    clearTimeout(saveTimer);
+    savePrefs(form);
 
     button.disabled = true;
     status.textContent = 'Finding meals. This usually takes 10 to 20 seconds.';
