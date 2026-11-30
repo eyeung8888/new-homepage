@@ -1,5 +1,6 @@
 import { sql, getSessionUser, guard, json } from '../lib/auth.js';
 import { parseInput, normalizeMeals } from '../lib/meals.js';
+import { getAccess, freeLimit } from '../lib/billing.js';
 import { buildPrompt, callClaude, extractJson } from '../lib/ai.js';
 
 const intEnv = (name, fallback) => {
@@ -23,6 +24,12 @@ export default async function handler(req, res) {
     const parsed = parseInput(req.body);
     if (!parsed.ok) return json(res, 400, { error: parsed.error });
     const input = parsed.value;
+
+    // Paywall: subscribers get full access; everyone else gets a few free generations.
+    const access = await getAccess(user.id);
+    if (!access.active && access.freeLeft <= 0) {
+      return json(res, 402, { error: 'You have used your free generations. Subscribe to keep discovering meals.', code: 'subscription_required' });
+    }
 
     if (!process.env.ANTHROPIC_API_KEY) {
       console.error('ANTHROPIC_API_KEY is not set');
@@ -64,10 +71,16 @@ export default async function handler(req, res) {
     }
 
     const { meals, removed } = normalizeMeals(raw, input);
+    let freeLeft = access.freeLeft;
+    if (!access.active && meals.length > 0) {
+      await sql`UPDATE users SET free_uses = free_uses + 1 WHERE id = ${user.id}`;
+      freeLeft = Math.max(0, freeLeft - 1);
+    }
     return json(res, 200, {
       meals, removed,
       target: input.target,
       remaining: Math.max(0, perUser - mine[0].n), limit: perUser,
+      billing: { active: access.active, freeLeft, freeLimit: freeLimit() },
     });
   } catch (err) {
     console.error('discover failed:', err.message);

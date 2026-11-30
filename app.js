@@ -23,7 +23,7 @@ async function initNav() {
   if (!nav) return;
   try {
     const { ok } = await api('/api/me');
-    if (ok) nav.innerHTML = '<a class="btn" href="/account">Account</a>';
+    if (ok) nav.innerHTML = '<a href="/#pricing">Pricing</a><a class="btn" href="/account">Account</a>';
   } catch (e) { /* keep the default links */ }
 }
 
@@ -50,6 +50,84 @@ function bindAuthForm(formId, endpoint) {
   });
 }
 
+let billingState = null;
+const PRICE_LABEL = '$7.99/month';
+
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function showBillingError(message) {
+  const el = document.getElementById('billing-error');
+  if (!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+}
+
+async function goTo(path, button) {
+  showBillingError('');
+  button.disabled = true;
+  try {
+    const { ok, status, data } = await api(path, { method: 'POST' });
+    if (status === 401) { window.location.href = '/login'; return; }
+    if (ok && data && data.url) { window.location.href = data.url; return; }
+    showBillingError((data && data.error) || 'Something went wrong. Please try again.');
+    if (status === 409) refreshBilling();
+  } catch (e) {
+    showBillingError('Could not reach the server. Check your connection and try again.');
+  }
+  button.disabled = false;
+}
+
+function renderBilling(b) {
+  const box = document.getElementById('billing');
+  if (!box) return;
+  billingState = b;
+  box.replaceChildren();
+  if (!b) { box.hidden = true; return; }
+  const msg = h('p', 'billing-msg');
+  const btn = h('button', 'btn');
+  btn.type = 'button';
+  if (b.active) {
+    if (b.cancelAtPeriodEnd && b.currentPeriodEnd) msg.textContent = `MacroMix Monthly is active and ends on ${fmtDate(b.currentPeriodEnd)}.`;
+    else if (b.currentPeriodEnd) msg.textContent = `MacroMix Monthly is active. Renews on ${fmtDate(b.currentPeriodEnd)}.`;
+    else msg.textContent = 'MacroMix Monthly is active.';
+    btn.textContent = 'Manage billing';
+    btn.classList.add('btn-ghost');
+    btn.addEventListener('click', () => goTo('/api/portal', btn));
+  } else if (b.status === 'past_due' || b.status === 'unpaid') {
+    msg.textContent = 'Your last payment did not go through. Update your payment method to keep access.';
+    btn.textContent = 'Update payment';
+    btn.addEventListener('click', () => goTo('/api/portal', btn));
+  } else {
+    msg.textContent = b.freeLeft > 0
+      ? `Free plan: ${b.freeLeft} of ${b.freeLimit} free generations left.`
+      : 'You have used your free generations. Subscribe to keep discovering meals.';
+    btn.textContent = `Subscribe for ${PRICE_LABEL}`;
+    btn.addEventListener('click', () => goTo('/api/checkout', btn));
+  }
+  box.append(msg, btn);
+  box.hidden = false;
+}
+
+async function refreshBilling() {
+  const { ok, data } = await api('/api/me');
+  if (ok) renderBilling(data.billing);
+}
+
+// After Stripe sends the person back, wait for the webhook to mark the subscription active.
+async function confirmSubscription() {
+  const box = document.getElementById('billing');
+  box.replaceChildren(h('p', 'billing-msg', 'Thanks! Confirming your subscription...'));
+  box.hidden = false;
+  for (let i = 0; i < 10; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const { ok, data } = await api('/api/me');
+    if (ok && data.billing && data.billing.active) { renderBilling(data.billing); return; }
+  }
+  box.replaceChildren(h('p', 'billing-msg', 'Your payment is still processing. Refresh this page in a minute. If it still shows the free plan, please contact support.'));
+}
+
 async function initAccountPage() {
   const emailEl = document.getElementById('account-email');
   if (!emailEl) return;
@@ -61,6 +139,12 @@ async function initAccountPage() {
     await api('/api/logout', { method: 'POST' });
     window.location.href = '/';
   });
+  renderBilling(data.billing);
+
+  const result = new URLSearchParams(window.location.search).get('checkout');
+  if (result) window.history.replaceState(null, '', '/account');
+  if (result === 'cancelled') showBillingError('Checkout cancelled. You have not been charged.');
+  if (result === 'success' && !(data.billing && data.billing.active)) await confirmSubscription();
 }
 
 initNav();
@@ -205,9 +289,18 @@ function initDiscover() {
     try {
       const { ok, status: code, data } = await api('/api/discover', { method: 'POST', body: payload });
       if (code === 401) { window.location.href = '/login'; return; }
+      if (code === 402) {
+        showError(data.error);
+        status.textContent = '';
+        await refreshBilling();
+        document.getElementById('billing').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        button.disabled = false;
+        return;
+      }
       if (!ok) { showError((data && data.error) || 'Something went wrong. Please try again.'); status.textContent = ''; }
       else {
         renderResults(data);
+        if (data.billing) renderBilling({ ...(billingState || {}), ...data.billing });
         status.textContent = `${data.remaining} of ${data.limit} generations left today.`;
         if (window.matchMedia('(max-width: 860px)').matches) document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }

@@ -24,3 +24,16 @@ CREATE TABLE IF NOT EXISTS meal_requests (
 );
 
 CREATE INDEX IF NOT EXISTS meal_requests_user_time_idx ON meal_requests (user_id, created_at);
+
+-- Added for Stripe billing. Run once in the Neon SQL Editor.
+CREATE TABLE IF NOT EXISTS subscriptions (
+  user_id                uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  stripe_customer_id     text NOT NULL UNIQUE,
+  stripe_subscription_id text UNIQUE,
+  status                 text NOT NULL DEFAULT 'none',
+  current_period_end     timestamptz,
+  cancel_at_period_end   boolean NOT NULL DEFAULT false,
+  updated_at             timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS free_uses integer NOT NULL DEFAULT 0;
